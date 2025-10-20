@@ -85,27 +85,33 @@ def convert_iso_string_to_utc(date_string):
 
 
 def map_distributions_to_resources(distributions, catalog_id):
+    """TODO: Implement this function"""
     resources = []
-    for distribution in distributions:
-        resource = dict()
-#       Obligatorios
-        resource['id'] = catalog_id + '_' + distribution['identifier']
-        resource['name'] = distribution['title']
-        resource['url'] = distribution['downloadURL']
-        resource['created'] = convert_iso_string_to_utc(distribution['issued'])
-#       Recomendados y opcionales
-        resource['description'] = distribution.get('description')
-        resource['format'] = distribution.get('format')
-        last_modified = distribution.get('modified')
-        if last_modified:
-            resource['last_modified'] = convert_iso_string_to_utc(last_modified)
-        resource['mimetype'] = distribution.get('mediaType')
-        resource['size'] = distribution.get('byteSize')
-        resource['accessURL'] = distribution.get('accessURL')
-        resource['fileName'] = distribution.get('fileName')
-        dist_fields = distribution.get('field')
-        if dist_fields:
-            resource['attributesDescription'] = json.dumps(dist_fields)
+    
+    for i, distribution in enumerate(distributions):
+        resource = {}
+        
+        # Required fields
+        resource['url'] = distribution.get('downloadURL') or distribution.get('accessURL', '')
+        resource['name'] = distribution.get('title', f'Resource {i+1}')
+        
+        # Optional fields
+        if distribution.get('format'):
+            resource['format'] = distribution['format']
+        
+        if distribution.get('description'):
+            resource['description'] = distribution['description']
+            
+        if distribution.get('byteSize'):
+            resource['size'] = distribution['byteSize']
+            
+        if distribution.get('mediaType'):
+            resource['mimetype'] = distribution['mediaType']
+            
+        # Create unique resource ID using catalog_id
+        if distribution.get('identifier'):
+            resource['id'] = f"{catalog_id}_{distribution['identifier']}"
+        
         resources.append(resource)
-
+    
     return resources
